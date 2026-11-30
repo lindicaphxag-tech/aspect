@@ -1,0 +1,78 @@
+# 2D regional subduction with slab dehydration
+
+set Dimension                              = 2
+set Use years in output instead of seconds = true
+set End time                               = 40e6
+set Output directory                       = output-slab-dehydration
+set Nonlinear solver scheme                = single Advection, single Stokes
+
+subsection Geometry model
+  set Model name = box
+  subsection Box
+    set X extent = 600e3
+    set Y extent = 300e3
+    set X repetitions = 60
+    set Y repetitions = 30
+  end
+end
+
+subsection Boundary temperature model
+  set Fixed temperature boundary model = box
+  subsection Box
+    set Top temperature    = 273.15
+    set Bottom temperature = 1623.15
+  end
+end
+
+subsection Initial temperature model
+  set Model name = function
+  subsection Function
+    set Function expression = if(y > 300e3 - 40e3 * (1 - x / 600e3), 1623.15 - 8 * (300e3 - y) / 1e3, 273.15 + 1300 * y / 300e3)
+  end
+end
+
+subsection Material model
+  set Model name = simple
+  subsection Simple model
+    set Reference density              = 3300
+    set Thermal expansion coefficient  = 3e-5
+    set Specific heat capacity         = 1000
+    set Thermal conductivity           = 2.5
+    set Viscosity                      = 1e21
+  end
+end
+
+subsection Compositional fields
+  set Number of fields = 1
+  set Names of fields  = hydrated
+end
+
+subsection Initial composition model
+  set Model name = function
+  subsection Function
+    set Variable names = x,y
+    set Function expression = if(y > 300e3 - 60e3 * (1 - x / 600e3), 1, 0)
+  end
+end
+
+subsection Boundary velocity model
+  set Tangential velocity boundary indicators = left, right, bottom
+  subsection Function
+    set Function expression = 0.02; 0
+  end
+end
+
+subsection Heating model
+  set List of heating models = compositional heating
+  subsection Compositional heating
+    set Compositional heating values = 0, 1.2e-4
+  end
+end
+
+subsection Postprocess
+  set List of postprocessors = temperature statistics, composition statistics, visualization
+  subsection Visualization
+    set List of output variables = temperature, composition
+    set Interpolate output       = true
+  end
+end
